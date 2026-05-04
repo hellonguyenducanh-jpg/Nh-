@@ -3,98 +3,244 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dành cho Như Ý ✨</title>
+    <title>Garena | Hệ Thống Nạp Thẻ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        body {
-            background-color: #ffe4e1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
+        .garena-red { background-color: #ed1c24; }
+        .selected { border: 2px solid #ed1c24 !important; position: relative; }
+        .selected::after { content: "\f058"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; top: 2px; right: 2px; color: #ed1c24; font-size: 14px; }
+        .bounce-in { animation: bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes bounce { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        
+        /* Loader chuẩn */
+        .loader-spin {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s ease-in-out infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-            text-align: center;
-            max-width: 400px;
-            z-index: 10;
-            border: 5px solid #ffb6c1;
-        }
-
-        h1 {
-            color: #ff69b4;
-            font-size: 24px;
-        }
-
-        .content {
-            margin-top: 20px;
-            text-align: left;
-            color: #555;
-        }
-
-        .item {
-            background: #fff0f5;
-            margin: 10px 0;
-            padding: 10px;
-            border-radius: 10px;
-            border-left: 5px solid #ff69b4;
-            transition: transform 0.3s;
-        }
-
-        .item:hover {
-            transform: scale(1.05);
-        }
-
-        /* Hiệu ứng trái tim bay */
-        .heart {
-            position: fixed;
-            top: -1vh;
-            transform: translateY(0);
-            animation: fall 3s linear forwards;
-            color: #ff69b4;
-        }
-
-        @keyframes fall {
-            to {
-                transform: translateY(105vh);
-            }
-        }
+        .loader-red { border: 4px solid #f3f3f3; border-top: 4px solid #ed1c24; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
     </style>
 </head>
-<body>
+<body class="bg-[#f2f2f2] font-sans">
 
-    <div class="card">
-        <h1>✨ Gửi Như Ý ✨</h1>
-        <div class="content">
-            <div class="item">🌟 <b>Điều 1:</b> Như Ý Lòi Lồn ra ngoài</div>
-            <div class="item">🌸 <b>Điều 2:</b> Như Ý Lòi Zú.</div>
-            <div class="item">🎀 <b>Điều 3:</b> Như Ý Lòi Bướm Trâu!</div>
+    <div class="bg-white border-b p-3 flex justify-between items-center px-4">
+        <img src="https://i.postimg.cc/cCZwwp7p/IMG-3487.png" class="h-10 w-10 rounded-full object-cover border border-gray-200">
+        <button class="text-[11px] border px-2 py-1 rounded text-gray-500 uppercase font-bold">Đóng góp ý kiến</button>
+    </div>
+
+    <div class="max-w-md mx-auto p-3 pb-20">
+        <div class="bg-green-50 border border-green-200 rounded p-2 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-gift text-green-500 text-sm"></i>
+            <p class="text-[11px] text-green-700">Bạn có thể nạp <span class="font-bold">20.000đ</span> để kiểm tra độ uy tín trước khi nạp <span class="font-bold underline">MỆNH GIÁ CAO!</span></p>
         </div>
-        <p style="font-size: 12px; color: #aaa; margin-top: 20px;">Made with ❤️ for Nhu Y</p>
+
+        <div id="login-section" class="bg-white rounded border shadow-sm mb-4">
+            <div class="p-3 border-b flex items-center gap-2">
+                <span class="w-5 h-5 garena-red text-white text-xs flex items-center justify-center rounded font-bold">1</span>
+                <h3 class="font-bold text-sm uppercase">Đăng nhập</h3>
+            </div>
+            <div class="p-4 space-y-4">
+                <div class="space-y-1">
+                    <p class="text-[11px] font-bold text-gray-500 uppercase">ID NGƯỜI CHƠI</p>
+                    <input type="number" id="uid" placeholder="Nhập ID game (UID)" class="w-full border-2 p-3 rounded text-sm outline-none focus:border-red-500">
+                </div>
+                <button onclick="login()" id="btn-login" class="w-full garena-red text-white font-bold py-3 rounded uppercase text-sm shadow-md transition-all active:scale-95 flex items-center justify-center min-h-[48px]">
+                    <span id="login-text">Đăng nhập</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="step-2" class="hidden space-y-4">
+            <div class="bg-white border rounded p-3 flex items-center gap-3 bounce-in">
+                <img src="https://i.postimg.cc/cCZwwp7p/IMG-3487.png" class="w-12 h-12 rounded-full border border-red-500 p-0.5">
+                <div class="flex-1">
+                    <p class="text-[10px] text-gray-400">Xin chào:</p>
+                    <p class="font-bold text-gray-800 uppercase" id="user-display">Nhoanhhong02</p>
+                    <p class="text-[10px] text-gray-500">ID: <span id="show-id"></span></p>
+                </div>
+                <button onclick="location.reload()" class="text-blue-500 text-[10px] font-bold uppercase">Thoát</button>
+            </div>
+
+            <div class="bg-white border rounded shadow-sm bounce-in">
+                <div class="p-3 border-b flex items-center gap-2">
+                    <span class="w-5 h-5 garena-red text-white text-xs flex items-center justify-center rounded font-bold">2</span>
+                    <h3 class="font-bold text-sm uppercase">Chọn gói nạp</h3>
+                </div>
+                <div class="p-3">
+                    <div class="grid grid-cols-2 gap-2" id="price-grid">
+                        <div onclick="selectPrice(this, '560', '20.000')" class="border rounded p-2 text-center font-bold text-xs">20.000đ <p class="text-blue-500 text-[9px]">560 KC</p></div>
+                        <div onclick="selectPrice(this, '1.120', '50.000')" class="border rounded p-2 text-center font-bold text-xs">50.000đ <p class="text-blue-500 text-[9px]">1.120 KC</p></div>
+                        <div onclick="selectPrice(this, '2.780', '100.000')" class="border rounded p-2 text-center font-bold text-xs">100.000đ <p class="text-blue-500 text-[9px]">2.780 KC</p></div>
+                        <div onclick="selectPrice(this, '3.540', '200.000')" class="border rounded p-2 text-center font-bold text-xs">200.000đ <p class="text-blue-500 text-[9px]">3.540 KC</p></div>
+                        <div onclick="selectPrice(this, '4.590', '500.000')" class="border rounded p-2 text-center font-bold text-xs col-span-2">500.000đ <p class="text-blue-500 text-[9px]">4.590 KC</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border rounded shadow-sm bounce-in">
+                <div class="p-3 border-b flex items-center gap-2">
+                    <span class="w-5 h-5 garena-red text-white text-xs flex items-center justify-center rounded font-bold">3</span>
+                    <h3 class="font-bold text-sm uppercase">Loại thẻ</h3>
+                </div>
+                <div class="p-3 grid grid-cols-2 gap-2" id="card-grid">
+                    <button onclick="selectCard(this, 'Viettel')" class="border rounded p-2 h-10 flex justify-center items-center"><img src="https://i.postimg.cc/zGMh0bSk/IMG-3489.png" class="h-4"></button>
+                    <button onclick="selectCard(this, 'Garena')" class="border rounded p-2 h-10 flex justify-center items-center"><img src="https://i.postimg.cc/d19LPLdf/IMG-3490.png" class="h-4"></button>
+                </div>
+            </div>
+
+            <div id="final-step" class="hidden bg-white border rounded shadow-sm p-4 space-y-3 bounce-in">
+                <input type="text" id="code-card" placeholder="Vui lòng nhập mã nạp" class="w-full border p-3 rounded text-sm outline-none focus:border-red-500">
+                <input type="text" id="seri-card" placeholder="Vui lòng nhập số series" class="w-full border p-3 rounded text-sm outline-none focus:border-red-500">
+                <div class="flex gap-2 items-center">
+                    <input type="text" placeholder="Vui lòng nhập captcha" class="flex-1 border p-3 rounded text-sm outline-none focus:border-red-500">
+                    <div class="bg-gray-100 px-3 py-2 border border-dashed font-bold italic text-red-600">PTG6A2</div>
+                </div>
+                <button onclick="startLoading()" class="w-full garena-red text-white font-bold py-3 rounded uppercase text-sm shadow-md">Xác nhận nạp thẻ</button>
+            </div>
+        </div>
+
+        <div id="initial-price" class="bg-white rounded border shadow-sm mt-4">
+            <div class="p-3 border-b flex items-center gap-2">
+                <i class="fa-solid fa-gem text-blue-500"></i>
+                <h3 class="font-bold text-sm uppercase">Bảng Giá Kim Cương</h3>
+            </div>
+            <table class="w-full text-xs text-left">
+                <tr class="bg-gray-50 border-b uppercase text-gray-500 font-bold"><th class="p-3">Mệnh giá thẻ</th><th class="p-3">Kim cương</th></tr>
+                <tr class="border-b"><td class="p-3 font-bold">20.000 đ</td><td class="p-3 text-blue-600 font-bold">560</td></tr>
+                <tr class="border-b"><td class="p-3 font-bold">50.000 đ</td><td class="p-3 text-blue-600 font-bold">1.120</td></tr>
+                <tr class="border-b"><td class="p-3 font-bold">100.000 đ</td><td class="p-3 text-blue-600 font-bold">2.780</td></tr>
+                <tr class="border-b"><td class="p-3 font-bold">200.000 đ</td><td class="p-3 text-blue-600 font-bold">3.540</td></tr>
+                <tr class="border-b"><td class="p-3 font-bold">500.000 đ</td><td class="p-3 text-blue-600 font-bold">4.590</td></tr>
+            </table>
+        </div>
+
+        <div class="mt-8 text-center px-4">
+            <img src="https://i.postimg.cc/d19LPLdf/IMG-3490.png" class="h-4 mx-auto opacity-30 mb-2 grayscale">
+            <p class="text-[9px] text-gray-400 leading-tight uppercase">
+                © CÔNG TY CỔ PHẦN GIẢI TRÍ VÀ THỂ THAO ĐIỆN TỬ VIỆT NAM<br>
+                Giấy CNĐKKD số 0105372125 do Sở Kế hoạch và Đầu tư TP. Hà Nội cấp ngày 23/06/2011<br>
+                PHÁT TRIỂN BỞI GARENA VIỆT NAM
+            </p>
+        </div>
+    </div>
+
+    <div id="loading-overlay" class="fixed inset-0 bg-white/90 hidden flex-col items-center justify-center z-[100]">
+        <div class="loader-red"></div>
+        <p class="mt-4 text-sm font-bold text-gray-600">Đang xử lý giao dịch...</p>
+    </div>
+
+    <div id="success-screen" class="fixed inset-0 bg-white hidden z-[101] overflow-y-auto">
+        <div class="max-w-md mx-auto relative bg-[#f8f9fa] min-h-screen flex flex-col items-center pt-10 px-6">
+            <img src="https://i.postimg.cc/cCZwwp7p/IMG-3487.png" class="absolute top-10 opacity-10 w-64 pointer-events-none">
+            <div class="z-10 w-full text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-green-500">
+                    <i class="fa-solid fa-check text-green-500 text-3xl"></i>
+                </div>
+                <h1 class="text-xl font-bold text-gray-800">Thanh toán đã hoàn tất!</h1>
+                <p class="text-gray-500 text-xs mt-2">ID giao dịch</p>
+                <p class="text-sm font-medium flex items-center justify-center gap-1" id="res-id-gd">
+                    000829317456971385 <i class="fa-regular fa-copy text-[10px] text-gray-400"></i>
+                </p>
+            </div>
+            <div class="w-full mt-10 space-y-4 bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-500">Tổng cộng</span>
+                    <span class="font-bold flex items-center gap-1 text-blue-500"><i class="fa-solid fa-gem text-[10px]"></i> <span id="res-gem">0</span></span>
+                </div>
+                <div class="flex justify-between items-center text-sm border-t pt-3">
+                    <span class="text-gray-500">Giá</span>
+                    <span class="font-bold text-gray-800" id="res-price">0đ</span>
+                </div>
+                <div class="flex justify-between items-center text-sm border-t pt-3">
+                    <span class="text-gray-500">Game</span>
+                    <span class="font-bold text-gray-800">Free Fire</span>
+                </div>
+                <div class="flex justify-between items-center text-sm border-t pt-3">
+                    <span class="text-gray-500">Phương thức thanh toán</span>
+                    <span class="font-bold text-gray-800" id="res-method">Thẻ ...</span>
+                </div>
+                <div class="flex justify-between items-center text-sm border-t pt-3">
+                    <span class="text-gray-500">Thời gian giao dịch</span>
+                    <span class="font-bold text-gray-800" id="res-time"></span>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="w-full mt-10 garena-red text-white font-bold py-3 rounded-lg shadow-lg uppercase text-sm">Quay lại Trang chủ</button>
+        </div>
     </div>
 
     <script>
-        function createHeart() {
-            const heart = document.createElement('div');
-            heart.classList.add('heart');
-            heart.innerHTML = '❤️';
-            heart.style.left = Math.random() * 100 + 'vw';
-            heart.style.animationDuration = Math.random() * 2 + 3 + 's';
-            heart.style.fontSize = Math.random() * 10 + 10 + 'px';
-            document.body.appendChild(heart);
+        let curGemStr = ""; 
+        let curPrice = "";
+        let curCardType = "";
 
+        function login() {
+            const id = document.getElementById('uid').value;
+            if(!id) return alert("Vui lòng nhập ID!");
+            const btn = document.getElementById('btn-login');
+            btn.innerHTML = '<div class="loader-spin"></div>';
+            btn.disabled = true;
+            
             setTimeout(() => {
-                heart.remove();
-            }, 5000);
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('initial-price').classList.add('hidden');
+                document.getElementById('step-2').classList.remove('hidden');
+                document.getElementById('show-id').innerText = id;
+            }, 1500);
         }
 
-        setInterval(createHeart, 300);
+        function selectPrice(el, gemStr, price) {
+            document.querySelectorAll('#price-grid div').forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected');
+            curGemStr = gemStr; 
+            curPrice = price;
+        }
+
+        function selectCard(el, type) {
+            document.querySelectorAll('#card-grid button').forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected');
+            curCardType = type;
+            document.getElementById('final-step').classList.remove('hidden');
+            
+            // Sửa chữ gợi ý dựa trên loại thẻ
+            const codeInput = document.getElementById('code-card');
+            const seriInput = document.getElementById('seri-card');
+            
+            if(type === 'Garena') {
+                codeInput.placeholder = "Vui lòng nhập mã nạp Garena";
+                seriInput.placeholder = "Vui lòng nhập mã series Garena";
+            } else {
+                codeInput.placeholder = "Vui lòng nhập mã nạp " + type;
+                seriInput.placeholder = "Vui lòng nhập mã series " + type;
+            }
+        }
+
+        function startLoading() {
+            if(!curGemStr) return alert("Vui lòng chọn gói nạp!");
+            if(!document.getElementById('code-card').value) return alert("Vui lòng nhập mã thẻ!");
+            document.getElementById('loading-overlay').style.display = 'flex';
+            setTimeout(() => { showFinalInvoice(); }, 5000);
+        }
+
+        function showFinalInvoice() {
+            document.getElementById('loading-overlay').style.display = 'none';
+            document.getElementById('success-screen').style.display = 'block';
+            document.getElementById('res-gem').innerText = curGemStr;
+            document.getElementById('res-price').innerText = curPrice + "đ";
+            document.getElementById('res-method').innerText = "Thẻ " + curCardType;
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0') + ":" + now.getSeconds().toString().padStart(2, '0') + " " + now.getDate().toString().padStart(2, '0') + "/" + (now.getMonth() + 1).toString().padStart(2, '0') + "/" + now.getFullYear();
+            document.getElementById('res-time').innerText = timeStr;
+            document.getElementById('res-id-gd').innerHTML = '00082931745697' + Math.floor(Math.random() * 10000).toString() + ' <i class="fa-regular fa-copy text-[10px] text-gray-400"></i>';
+        }
     </script>
 </body>
 </html>
