@@ -3,243 +3,474 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Garena | Hệ Thống Nạp Thẻ</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>Play Together VNG - Trung Tâm Kích Hoạt Code PTG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
-        .garena-red { background-color: #ed1c24; }
-        .selected { border: 2px solid #ed1c24 !important; position: relative; }
-        .selected::after { content: "\f058"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; top: 2px; right: 2px; color: #ed1c24; font-size: 14px; }
-        .bounce-in { animation: bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes bounce { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        
-        /* Loader chuẩn */
-        .loader-spin {
+        :root {
+            --primary-pink: #FF6B81;
+            --gradient-start: #FF7FA5;
+            --gradient-end: #FF5274;
+            --bg-soft: #FDF6F7;
+            --text-main: #1E293B;
+            --text-sub: #64748B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #FFF0F2 0%, #F0F4FF 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Khung Form thiết kế theo chuẩn UI/UX cao cấp */
+        .app-card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(255, 107, 129, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        /* Banner phong cách Pastel mượt mà */
+        .app-banner {
+            background: linear-gradient(135deg, #87E0FF 0%, #B2EDFF 100%);
+            padding: 28px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .app-banner h1 {
+            color: #1E3A8A;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.5);
+        }
+
+        .app-banner p {
+            color: #2563EB;
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.6);
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 99px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Toàn bộ khu vực nhập liệu */
+        .app-body {
+            padding: 28px 24px;
+        }
+
+        /* Box hiển thị máy chủ cố định chuyên nghiệp */
+        .server-badge {
+            background: linear-gradient(90deg, #F0FDF4 0%, #DCFCE7 100%);
+            border: 1px solid #BBF7D0;
+            padding: 12px;
+            border-radius: 14px;
+            text-align: center;
+            font-weight: 700;
+            color: #15803D;
+            font-size: 14px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .form-field {
+            margin-bottom: 20px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .form-field input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.25s ease;
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+
+        .form-field input:focus {
+            border-color: var(--primary-pink);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(255, 107, 129, 0.15);
+        }
+
+        /* Nút xác nhận thiết kế hiện đại */
+        .btn-action {
+            width: 100%;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 107, 129, 0.25);
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(255, 107, 129, 0.35);
+        }
+
+        .btn-action:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 12px rgba(255, 107, 129, 0.2);
+        }
+
+        .btn-action:disabled {
+            background: #E2E8F0 !important;
+            color: #94A3B8 !important;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Hiệu ứng xoáy vô cực sắc nét */
+        .loading-spinner {
             width: 20px;
             height: 20px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-left-color: #ffffff;
             border-radius: 50%;
-            border-top-color: #fff;
-            animation: spin 0.8s ease-in-out infinite;
-            display: inline-block;
+            animation: spinCircle 0.7s linear infinite;
+            display: none;
         }
-        @keyframes spin {
+
+        @keyframes spinCircle {
             to { transform: rotate(360deg); }
         }
 
-        .loader-red { border: 4px solid #f3f3f3; border-top: 4px solid #ed1c24; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        /* OVERLAY LỚP PHỦ MỜ NỀN KÍNH */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* KHUNG THÔNG BÁO POPUP CAO CẤP */
+        .modal-box {
+            background-color: #ffffff;
+            width: 90%;
+            max-width: 360px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.9);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.open .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background-color: #F8FAFC;
+            padding: 16px 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-main);
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .modal-content {
+            padding: 24px 20px;
+        }
+
+        /* PHÓNG TO CHỮ KẾT QUẢ ĐÚNG / SAI CỰC CHUYÊN NGHIỆP */
+        .result-title {
+            font-size: 22px; 
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            line-height: 1.3;
+        }
+
+        .res-failed { color: #EF4444; }
+        .res-success { color: #22C55E; }
+
+        .result-title i {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .code-highlight {
+            font-weight: 800;
+            color: #0F172A;
+            margin-left: 6px;
+            background-color: #F1F5F9;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 19px;
+        }
+
+        .result-desc {
+            color: var(--text-sub);
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* Khung chứa sự kiện Club tinh tế */
+        .club-card {
+            background-color: #FFFBEB;
+            border: 1px dashed #FCD34D;
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .club-card-title {
+            color: #B45309;
+            font-weight: 700;
+            font-size: 13.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .club-card-text {
+            font-size: 12.5px;
+            margin-bottom: 6px;
+            color: #451A03;
+            line-height: 1.4;
+        }
+
+        .club-card-text:last-child { margin-bottom: 0; }
+        .bold-tag { font-weight: 700; color: #0F172A; }
+        .pink-tag { color: var(--primary-pink); font-weight: 600; }
+
+        /* Nút xác nhận đóng duy nhất nằm ở trung tâm bên dưới */
+        .modal-footer {
+            padding: 12px 20px 20px 20px;
+        }
+
+        .btn-close-modal {
+            width: 100%;
+            background-color: #F1F5F9;
+            color: #475569;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-close-modal:hover {
+            background-color: #E2E8F0;
+            color: #1E293B;
+        }
+
+        .deco-icons {
+            text-align: center;
+            font-size: 18px;
+            margin-top: 14px;
+            color: #CBD5E1;
+            letter-spacing: 4px;
+        }
     </style>
 </head>
-<body class="bg-[#f2f2f2] font-sans">
+<body>
 
-    <div class="bg-white border-b p-3 flex justify-between items-center px-4">
-        <img src="https://i.postimg.cc/cCZwwp7p/IMG-3487.png" class="h-10 w-10 rounded-full object-cover border border-gray-200">
-        <button class="text-[11px] border px-2 py-1 rounded text-gray-500 uppercase font-bold">Đóng góp ý kiến</button>
+    <div class="app-card">
+        <div class="app-banner">
+            <h1>PLAY TOGETHER VNG</h1>
+            <p>Cổng Kích Hoạt Giftcode PTG ✨</p>
+        </div>
+
+        <div class="app-body">
+            <div class="server-badge">
+                <i class="fa-solid fa-server"></i> MÁY CHỦ: SERVER 2
+            </div>
+
+            <div class="form-field">
+                <label for="charId">TÊN NHÂN VẬT / ID NHÂN VẬT</label>
+                <input type="text" id="charId" placeholder="Nhập ID tài khoản của bạn...">
+            </div>
+
+            <div class="form-field">
+                <label for="giftCode">MÃ GIFTCODE</label>
+                <input type="text" id="giftCode" placeholder="Nhập mã quà tặng gồm chữ và số...">
+            </div>
+
+            <button class="btn-action" id="submitBtn" onclick="triggerLoading()">
+                <div class="loading-spinner" id="loadingSpinner"></div>
+                <span id="btnText">Xác nhận nhận quà</span>
+            </button>
+            
+            <div class="deco-icons">••• 🐾 •••</div>
+        </div>
     </div>
 
-    <div class="max-w-md mx-auto p-3 pb-20">
-        <div class="bg-green-50 border border-green-200 rounded p-2 mb-3 flex items-center gap-2">
-            <i class="fa-solid fa-gift text-green-500 text-sm"></i>
-            <p class="text-[11px] text-green-700">Bạn có thể nạp <span class="font-bold">20.000đ</span> để kiểm tra độ uy tín trước khi nạp <span class="font-bold underline">MỆNH GIÁ CAO!</span></p>
-        </div>
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-box">
+            <div class="modal-header">Thông báo hệ thống</div>
+            
+            <div class="modal-content">
+                <div id="resultTitle" class="result-title"></div>
+                <div id="resultDesc" class="result-desc"></div>
 
-        <div id="login-section" class="bg-white rounded border shadow-sm mb-4">
-            <div class="p-3 border-b flex items-center gap-2">
-                <span class="w-5 h-5 garena-red text-white text-xs flex items-center justify-center rounded font-bold">1</span>
-                <h3 class="font-bold text-sm uppercase">Đăng nhập</h3>
-            </div>
-            <div class="p-4 space-y-4">
-                <div class="space-y-1">
-                    <p class="text-[11px] font-bold text-gray-500 uppercase">ID NGƯỜI CHƠI</p>
-                    <input type="number" id="uid" placeholder="Nhập ID game (UID)" class="w-full border-2 p-3 rounded text-sm outline-none focus:border-red-500">
-                </div>
-                <button onclick="login()" id="btn-login" class="w-full garena-red text-white font-bold py-3 rounded uppercase text-sm shadow-md transition-all active:scale-95 flex items-center justify-center min-h-[48px]">
-                    <span id="login-text">Đăng nhập</span>
-                </button>
-            </div>
-        </div>
-
-        <div id="step-2" class="hidden space-y-4">
-            <div class="bg-white border rounded p-3 flex items-center gap-3 bounce-in">
-                <img src="https://i.postimg.cc/cCZwwp7p/IMG-3487.png" class="w-12 h-12 rounded-full border border-red-500 p-0.5">
-                <div class="flex-1">
-                    <p class="text-[10px] text-gray-400">Xin chào:</p>
-                    <p class="font-bold text-gray-800 uppercase" id="user-display">Nhoanhhong02</p>
-                    <p class="text-[10px] text-gray-500">ID: <span id="show-id"></span></p>
-                </div>
-                <button onclick="location.reload()" class="text-blue-500 text-[10px] font-bold uppercase">Thoát</button>
-            </div>
-
-            <div class="bg-white border rounded shadow-sm bounce-in">
-                <div class="p-3 border-b flex items-center gap-2">
-                    <span class="w-5 h-5 garena-red text-white text-xs flex items-center justify-center rounded font-bold">2</span>
-                    <h3 class="font-bold text-sm uppercase">Chọn gói nạp</h3>
-                </div>
-                <div class="p-3">
-                    <div class="grid grid-cols-2 gap-2" id="price-grid">
-                        <div onclick="selectPrice(this, '560', '20.000')" class="border rounded p-2 text-center font-bold text-xs">20.000đ <p class="text-blue-500 text-[9px]">560 KC</p></div>
-                        <div onclick="selectPrice(this, '1.120', '50.000')" class="border rounded p-2 text-center font-bold text-xs">50.000đ <p class="text-blue-500 text-[9px]">1.120 KC</p></div>
-                        <div onclick="selectPrice(this, '2.780', '100.000')" class="border rounded p-2 text-center font-bold text-xs">100.000đ <p class="text-blue-500 text-[9px]">2.780 KC</p></div>
-                        <div onclick="selectPrice(this, '3.540', '200.000')" class="border rounded p-2 text-center font-bold text-xs">200.000đ <p class="text-blue-500 text-[9px]">3.540 KC</p></div>
-                        <div onclick="selectPrice(this, '4.590', '500.000')" class="border rounded p-2 text-center font-bold text-xs col-span-2">500.000đ <p class="text-blue-500 text-[9px]">4.590 KC</p></div>
+                <div class="club-card">
+                    <div class="club-card-title">
+                        <i class="fa-solid fa-star"></i> Đừng quên nhận quà trên Club!
+                    </div>
+                    <div class="club-card-text">
+                        <span class="bold-tag">• Quà nạp đầu:</span> Giảm ngay 50% tối đa 15k cho lần nạp đầu với Zalopay
+                    </div>
+                    <div class="club-card-text">
+                        <span class="bold-tag">• Quà hàng tháng:</span> <span class="pink-tag">Voucher data 4G/5G</span> và các gói vật phẩm độc quyền đang chờ bạn.
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white border rounded shadow-sm bounce-in">
-                <div class="p-3 border-b flex items-center gap-2">
-                    <span class="w-5 h-5 garena-red text-white text-xs flex items-center justify-center rounded font-bold">3</span>
-                    <h3 class="font-bold text-sm uppercase">Loại thẻ</h3>
-                </div>
-                <div class="p-3 grid grid-cols-2 gap-2" id="card-grid">
-                    <button onclick="selectCard(this, 'Viettel')" class="border rounded p-2 h-10 flex justify-center items-center"><img src="https://i.postimg.cc/zGMh0bSk/IMG-3489.png" class="h-4"></button>
-                    <button onclick="selectCard(this, 'Garena')" class="border rounded p-2 h-10 flex justify-center items-center"><img src="https://i.postimg.cc/d19LPLdf/IMG-3490.png" class="h-4"></button>
-                </div>
+            <div class="modal-footer">
+                <button class="btn-close-modal" onclick="closeModal()">Xác nhận</button>
             </div>
-
-            <div id="final-step" class="hidden bg-white border rounded shadow-sm p-4 space-y-3 bounce-in">
-                <input type="text" id="code-card" placeholder="Vui lòng nhập mã nạp" class="w-full border p-3 rounded text-sm outline-none focus:border-red-500">
-                <input type="text" id="seri-card" placeholder="Vui lòng nhập số series" class="w-full border p-3 rounded text-sm outline-none focus:border-red-500">
-                <div class="flex gap-2 items-center">
-                    <input type="text" placeholder="Vui lòng nhập captcha" class="flex-1 border p-3 rounded text-sm outline-none focus:border-red-500">
-                    <div class="bg-gray-100 px-3 py-2 border border-dashed font-bold italic text-red-600">PTG6A2</div>
-                </div>
-                <button onclick="startLoading()" class="w-full garena-red text-white font-bold py-3 rounded uppercase text-sm shadow-md">Xác nhận nạp thẻ</button>
-            </div>
-        </div>
-
-        <div id="initial-price" class="bg-white rounded border shadow-sm mt-4">
-            <div class="p-3 border-b flex items-center gap-2">
-                <i class="fa-solid fa-gem text-blue-500"></i>
-                <h3 class="font-bold text-sm uppercase">Bảng Giá Kim Cương</h3>
-            </div>
-            <table class="w-full text-xs text-left">
-                <tr class="bg-gray-50 border-b uppercase text-gray-500 font-bold"><th class="p-3">Mệnh giá thẻ</th><th class="p-3">Kim cương</th></tr>
-                <tr class="border-b"><td class="p-3 font-bold">20.000 đ</td><td class="p-3 text-blue-600 font-bold">560</td></tr>
-                <tr class="border-b"><td class="p-3 font-bold">50.000 đ</td><td class="p-3 text-blue-600 font-bold">1.120</td></tr>
-                <tr class="border-b"><td class="p-3 font-bold">100.000 đ</td><td class="p-3 text-blue-600 font-bold">2.780</td></tr>
-                <tr class="border-b"><td class="p-3 font-bold">200.000 đ</td><td class="p-3 text-blue-600 font-bold">3.540</td></tr>
-                <tr class="border-b"><td class="p-3 font-bold">500.000 đ</td><td class="p-3 text-blue-600 font-bold">4.590</td></tr>
-            </table>
-        </div>
-
-        <div class="mt-8 text-center px-4">
-            <img src="https://i.postimg.cc/d19LPLdf/IMG-3490.png" class="h-4 mx-auto opacity-30 mb-2 grayscale">
-            <p class="text-[9px] text-gray-400 leading-tight uppercase">
-                © CÔNG TY CỔ PHẦN GIẢI TRÍ VÀ THỂ THAO ĐIỆN TỬ VIỆT NAM<br>
-                Giấy CNĐKKD số 0105372125 do Sở Kế hoạch và Đầu tư TP. Hà Nội cấp ngày 23/06/2011<br>
-                PHÁT TRIỂN BỞI GARENA VIỆT NAM
-            </p>
-        </div>
-    </div>
-
-    <div id="loading-overlay" class="fixed inset-0 bg-white/90 hidden flex-col items-center justify-center z-[100]">
-        <div class="loader-red"></div>
-        <p class="mt-4 text-sm font-bold text-gray-600">Đang xử lý giao dịch...</p>
-    </div>
-
-    <div id="success-screen" class="fixed inset-0 bg-white hidden z-[101] overflow-y-auto">
-        <div class="max-w-md mx-auto relative bg-[#f8f9fa] min-h-screen flex flex-col items-center pt-10 px-6">
-            <img src="https://i.postimg.cc/cCZwwp7p/IMG-3487.png" class="absolute top-10 opacity-10 w-64 pointer-events-none">
-            <div class="z-10 w-full text-center">
-                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-green-500">
-                    <i class="fa-solid fa-check text-green-500 text-3xl"></i>
-                </div>
-                <h1 class="text-xl font-bold text-gray-800">Thanh toán đã hoàn tất!</h1>
-                <p class="text-gray-500 text-xs mt-2">ID giao dịch</p>
-                <p class="text-sm font-medium flex items-center justify-center gap-1" id="res-id-gd">
-                    000829317456971385 <i class="fa-regular fa-copy text-[10px] text-gray-400"></i>
-                </p>
-            </div>
-            <div class="w-full mt-10 space-y-4 bg-white p-4 rounded-lg shadow-sm border border-gray-100">
-                <div class="flex justify-between items-center text-sm">
-                    <span class="text-gray-500">Tổng cộng</span>
-                    <span class="font-bold flex items-center gap-1 text-blue-500"><i class="fa-solid fa-gem text-[10px]"></i> <span id="res-gem">0</span></span>
-                </div>
-                <div class="flex justify-between items-center text-sm border-t pt-3">
-                    <span class="text-gray-500">Giá</span>
-                    <span class="font-bold text-gray-800" id="res-price">0đ</span>
-                </div>
-                <div class="flex justify-between items-center text-sm border-t pt-3">
-                    <span class="text-gray-500">Game</span>
-                    <span class="font-bold text-gray-800">Free Fire</span>
-                </div>
-                <div class="flex justify-between items-center text-sm border-t pt-3">
-                    <span class="text-gray-500">Phương thức thanh toán</span>
-                    <span class="font-bold text-gray-800" id="res-method">Thẻ ...</span>
-                </div>
-                <div class="flex justify-between items-center text-sm border-t pt-3">
-                    <span class="text-gray-500">Thời gian giao dịch</span>
-                    <span class="font-bold text-gray-800" id="res-time"></span>
-                </div>
-            </div>
-            <button onclick="location.reload()" class="w-full mt-10 garena-red text-white font-bold py-3 rounded-lg shadow-lg uppercase text-sm">Quay lại Trang chủ</button>
         </div>
     </div>
 
     <script>
-        let curGemStr = ""; 
-        let curPrice = "";
-        let curCardType = "";
-
-        function login() {
-            const id = document.getElementById('uid').value;
-            if(!id) return alert("Vui lòng nhập ID!");
-            const btn = document.getElementById('btn-login');
-            btn.innerHTML = '<div class="loader-spin"></div>';
-            btn.disabled = true;
-            
-            setTimeout(() => {
-                document.getElementById('login-section').classList.add('hidden');
-                document.getElementById('initial-price').classList.add('hidden');
-                document.getElementById('step-2').classList.remove('hidden');
-                document.getElementById('show-id').innerText = id;
-            }, 1500);
-        }
-
-        function selectPrice(el, gemStr, price) {
-            document.querySelectorAll('#price-grid div').forEach(i => i.classList.remove('selected'));
-            el.classList.add('selected');
-            curGemStr = gemStr; 
-            curPrice = price;
-        }
-
-        function selectCard(el, type) {
-            document.querySelectorAll('#card-grid button').forEach(i => i.classList.remove('selected'));
-            el.classList.add('selected');
-            curCardType = type;
-            document.getElementById('final-step').classList.remove('hidden');
-            
-            // Sửa chữ gợi ý dựa trên loại thẻ
-            const codeInput = document.getElementById('code-card');
-            const seriInput = document.getElementById('seri-card');
-            
-            if(type === 'Garena') {
-                codeInput.placeholder = "Vui lòng nhập mã nạp Garena";
-                seriInput.placeholder = "Vui lòng nhập mã series Garena";
-            } else {
-                codeInput.placeholder = "Vui lòng nhập mã nạp " + type;
-                seriInput.placeholder = "Vui lòng nhập mã series " + type;
+        // Hàm tự động lấy danh sách mã Code do Admin quản lý
+        function fetchAdminCodes() {
+            if (!localStorage.getItem('ptg_codes')) {
+                // Tạo sẵn 3 mã cơ bản làm gốc nếu hệ thống chưa có dữ liệu
+                localStorage.setItem('ptg_codes', JSON.stringify(["NHASANGTAOPTG", "PTG2026", "GIẢI_THƯỞNG_PTG"]));
             }
+            return JSON.parse(localStorage.getItem('ptg_codes'));
         }
 
-        function startLoading() {
-            if(!curGemStr) return alert("Vui lòng chọn gói nạp!");
-            if(!document.getElementById('code-card').value) return alert("Vui lòng nhập mã thẻ!");
-            document.getElementById('loading-overlay').style.display = 'flex';
-            setTimeout(() => { showFinalInvoice(); }, 5000);
+        function triggerLoading() {
+            const charId = document.getElementById('charId').value.trim();
+            const giftCode = document.getElementById('giftCode').value.trim();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const btnText = document.getElementById('btnText');
+
+            if (!charId || !giftCode) {
+                alert("Hệ thống yêu cầu điền đầy đủ thông tin ID và mã Code!");
+                return;
+            }
+
+            // Kích hoạt trạng thái xoáy xoáy 5 giây
+            submitBtn.disabled = true;
+            loadingSpinner.style.display = "inline-block";
+            btnText.innerText = "Đang kiểm tra hệ thống...";
+
+            setTimeout(() => {
+                // Tắt trạng thái xoáy xoáy sau 5 giây
+                submitBtn.disabled = false;
+                loadingSpinner.style.display = "none";
+                btnText.innerText = "Xác nhận nhận quà";
+
+                // Tiến hành đối chiếu mã đồng bộ từ Admin và ghi nhận Log dữ liệu
+                evaluateCodeData(charId, giftCode);
+
+            }, 5000);
         }
 
-        function showFinalInvoice() {
-            document.getElementById('loading-overlay').style.display = 'none';
-            document.getElementById('success-screen').style.display = 'block';
-            document.getElementById('res-gem').innerText = curGemStr;
-            document.getElementById('res-price').innerText = curPrice + "đ";
-            document.getElementById('res-method').innerText = "Thẻ " + curCardType;
+        function evaluateCodeData(charId, inputCode) {
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDesc = document.getElementById('resultDesc');
+            
+            // Lấy danh sách mã Live từ Admin cấp phát
+            const activeAdminCodes = fetchAdminCodes();
+            const isCodeValid = activeAdminCodes.some(code => code.toLowerCase() === inputCode.toLowerCase());
+
+            // Thiết lập lấy thời gian thực hiện tại của máy để ghi Log nhật ký
             const now = new Date();
-            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0') + ":" + now.getSeconds().toString().padStart(2, '0') + " " + now.getDate().toString().padStart(2, '0') + "/" + (now.getMonth() + 1).toString().padStart(2, '0') + "/" + now.getFullYear();
-            document.getElementById('res-time').innerText = timeStr;
-            document.getElementById('res-id-gd').innerHTML = '00082931745697' + Math.floor(Math.random() * 10000).toString() + ' <i class="fa-regular fa-copy text-[10px] text-gray-400"></i>';
+            const timeString = now.getFullYear() + '-' + 
+                               String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                               String(now.getDate()).padStart(2, '0') + ' ' + 
+                               String(now.getHours()).padStart(2, '0') + ':' + 
+                               String(now.getMinutes()).padStart(2, '0');
+
+            // Đọc dữ liệu lịch sử cũ của hệ thống Admin
+            let currentLogs = localStorage.getItem('ptg_logs') ? JSON.parse(localStorage.getItem('ptg_logs')) : [];
+
+            if (isCodeValid) {
+                // 1. Kết quả hiện lên web: Thành công
+                resultTitle.className = "result-title res-success";
+                resultTitle.innerHTML = `<i class="fa-solid fa-circle-check"></i> Nhập code thành công <span class="code-highlight">${inputCode.toUpperCase()}</span>`;
+                resultDesc.innerHTML = `Chúc mừng! Mã quà tặng hợp lệ. Phần thưởng sự kiện đã được chuyển thành công tới nhân vật của bạn tại <strong>Server 2</strong>.`;
+                
+                // 2. Đồng thời lưu log thành công đẩy về Admin
+                currentLogs.push({ time: timeString, id: charId, code: inputCode.toUpperCase(), status: true });
+            } else {
+                // 1. Kết quả hiện lên web: Thất bại
+                resultTitle.className = "result-title res-failed";
+                resultTitle.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Nhập code không thành công <span class="code-highlight">${inputCode.toUpperCase()}</span>`;
+                resultDesc.innerHTML = `Mã này không tồn tại trên hệ thống hoặc chưa được kích hoạt bởi Nhà sáng tạo PTG.`;
+                
+                // 2. Đồng thời lưu log thất bại đẩy về Admin
+                currentLogs.push({ time: timeString, id: charId, code: inputCode.toUpperCase(), status: false });
+            }
+
+            // Ghi đè dữ liệu mới nhất vào bộ nhớ dùng chung với Admin
+            localStorage.setItem('ptg_logs', JSON.stringify(currentLogs));
+
+            // Hiển thị mở Popup bảng kết quả lên màn hình
+            document.getElementById('resultModal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('open');
         }
     </script>
 </body>
